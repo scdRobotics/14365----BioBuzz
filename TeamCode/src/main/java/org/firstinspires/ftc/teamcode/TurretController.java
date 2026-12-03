@@ -23,7 +23,7 @@ public class TurretController extends ComponentControllerBase
 
     private int powerPercent = 0;
 
-    Pose2D goalPos = new Pose2D(inch, 12, 12, AngleUnit.DEGREES, 0);
+    public static Pose2D goalPos = new Pose2D(DistanceUnit.INCH , -11, 12, AngleUnit.DEGREES, 0);
 
     private boolean aLastTick = false;
 
@@ -66,20 +66,36 @@ public class TurretController extends ComponentControllerBase
         turretMotor.setPower(0);
     }
 
+    public static final float turretXOffset = -6;
+    public static final float turretYOffset = 2;
+
     float helpMe = 0;
     @Override
     public void tick()
     {
+
         boolean aPressed = opMode.gamepad2.a;
         boolean bPressed = opMode.gamepad2.b;
 
-        final float turretXOffset = -6;
-        final float turretYOffset = 2;
+
         final double turretDistance = 6.324;
 
         double thetaRobot = goalPos.getHeading(AngleUnit.RADIANS);
 
         Pose2D pos = Odometry.getPosition();
+
+        double xPos = pos.getX(inch) + turretXOffset*Math.cos(pos.getHeading(AngleUnit.RADIANS)+turretYOffset*Math.sin(pos.getHeading(AngleUnit.RADIANS)));
+        double yPos = pos.getY(inch) + turretXOffset*Math.sin(pos.getHeading(AngleUnit.RADIANS)+turretYOffset*Math.cos(pos.getHeading(AngleUnit.RADIANS)));
+
+        double turretAngle = Math.atan2(goalPos.getY(inch)-yPos, goalPos.getX(inch)-xPos);
+        double angle = pos.getHeading(AngleUnit.RADIANS)+ (Math.PI/2);
+
+        double servoAngle = turretAngle-angle;
+
+        servoAngle = Math.atan2(Math.sin(servoAngle), Math.cos(servoAngle)); //normalize to range
+        servoAngle = 0.5+(servoAngle*2.75)/(2*Math.PI);
+
+        /*
         double deltaX = pos.getX(inch) - goalPos.getX(inch) ;//+ turretXOffset*Math.cos(thetaRobot) - turretYOffset*Math.sin(thetaRobot);
         double deltaY = pos.getY(inch) - (pos.getY(inch) > 0 ? goalPos.getY(inch) : -goalPos.getY(inch)) ;//+ turretYOffset*Math.cos(thetaRobot) - turretXOffset*Math.sin(thetaRobot);
 
@@ -92,12 +108,12 @@ public class TurretController extends ComponentControllerBase
         double servoAngle = 2.75 * turretAngle;
         //0 to 1
         servoAngle /= (2*Math.PI);
-
-        if(aPressed)
+        */
+        /*if(aPressed)
         {
-            turretMotor.setVelocity(-830);
+            turretMotor.setVelocity(-1000);
         }
-        if(bPressed) turretMotor.setVelocity(-300);
+        if(bPressed) turretMotor.setVelocity(-300);*/
         opMode.telemetry.addData("velocity", turretMotor.getVelocity());
 
 
