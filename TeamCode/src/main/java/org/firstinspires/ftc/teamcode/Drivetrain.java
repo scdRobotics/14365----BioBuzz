@@ -19,7 +19,7 @@ public class Drivetrain extends ComponentControllerBase{
 
     private final IMU imu;
 
-    private Drivetrain(String frontLeft, String frontRight, String backLeft, String backRight)
+    public Drivetrain(String frontLeft, String frontRight, String backLeft, String backRight)
     {
         this.frontLeft = opMode.hardwareMap.dcMotor.get(frontLeft);
         this.frontRight = opMode.hardwareMap.dcMotor.get(frontRight);
@@ -47,5 +47,17 @@ public class Drivetrain extends ComponentControllerBase{
         backLeft.setPower(y - x + rx);
         frontRight.setPower(y - x - rx);
         backRight.setPower(y + x - rx);
+    }
+
+    public void move(double x, double y, double rx, long ms)
+    {
+        long startTime = System.currentTimeMillis();
+        while(System.currentTimeMillis()-startTime <= ms)
+        {
+            frontLeft.setPower(y + x + rx);
+            backLeft.setPower(y - x + rx);
+            frontRight.setPower(y - x - rx);
+            backRight.setPower(y + x - rx);
+        }
     }
 }

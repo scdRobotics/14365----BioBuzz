@@ -65,18 +65,10 @@ public class TurretController extends ComponentControllerBase
     {
         turretMotor.setPower(0);
     }
-
-    public static final float turretXOffset = -6;
-    public static final float turretYOffset = 2;
-
-    float helpMe = 0;
-    @Override
-    public void tick()
+    public void turnToGoal()
     {
-
-        boolean aPressed = opMode.gamepad2.a;
-        boolean bPressed = opMode.gamepad2.b;
-
+        final float turretXOffset = -6;
+        final float turretYOffset = 2;
 
         final double turretDistance = 6.324;
 
@@ -95,36 +87,56 @@ public class TurretController extends ComponentControllerBase
         servoAngle = Math.atan2(Math.sin(servoAngle), Math.cos(servoAngle)); //normalize to range
         servoAngle = 0.5+(servoAngle*2.75)/(2*Math.PI);
 
-        /*
-        double deltaX = pos.getX(inch) - goalPos.getX(inch) ;//+ turretXOffset*Math.cos(thetaRobot) - turretYOffset*Math.sin(thetaRobot);
-        double deltaY = pos.getY(inch) - (pos.getY(inch) > 0 ? goalPos.getY(inch) : -goalPos.getY(inch)) ;//+ turretYOffset*Math.cos(thetaRobot) - turretXOffset*Math.sin(thetaRobot);
-
-        //atan2 returns -pi to pi
-        double fieldAngle = Math.atan2(deltaY, deltaX);
-        double turretAngle = fieldAngle - thetaRobot;
-
-        //0 to 2pi
-        //turretAngle += Math.PI;
-        double servoAngle = 2.75 * turretAngle;
-        //0 to 1
-        servoAngle /= (2*Math.PI);
-        */
-        /*if(aPressed)
-        {
-            turretMotor.setVelocity(-1000);
-        }
-        if(bPressed) turretMotor.setVelocity(-300);*/
         opMode.telemetry.addData("velocity", turretMotor.getVelocity());
 
+        if(servoAngle <= 0.251) servoAngle = 0.251;
+        else if(servoAngle >= 0.749) servoAngle = 0.749;
 
+        turretServo.setPosition(servoAngle);
+    }
+
+    public static final float turretXOffset = -6;
+    public static final float turretYOffset = 2;
+
+    float helpMe = 0;
+    @Override
+    public void tick()
+    {
+
+        boolean aPressed = opMode.gamepad2.a;
+        boolean bPressed = opMode.gamepad2.b;
+
+        turnToGoal();
+
+        /*final float turretXOffset = -6;
+        final float turretYOffset = 2;
+
+        final double turretDistance = 6.324;
+
+        double thetaRobot = goalPos.getHeading(AngleUnit.RADIANS);
+
+        Pose2D pos = Odometry.getPosition();
+
+        double xPos = pos.getX(inch) + turretXOffset*Math.cos(pos.getHeading(AngleUnit.RADIANS)+turretYOffset*Math.sin(pos.getHeading(AngleUnit.RADIANS)));
+        double yPos = pos.getY(inch) + turretXOffset*Math.sin(pos.getHeading(AngleUnit.RADIANS)+turretYOffset*Math.cos(pos.getHeading(AngleUnit.RADIANS)));
+
+        double turretAngle = Math.atan2(goalPos.getY(inch)-yPos, goalPos.getX(inch)-xPos);
+        double angle = pos.getHeading(AngleUnit.RADIANS)+ (Math.PI/2);
+
+        double servoAngle = turretAngle-angle;
+
+        servoAngle = Math.atan2(Math.sin(servoAngle), Math.cos(servoAngle)); //normalize to range
+        servoAngle = 0.5+(servoAngle*2.75)/(2*Math.PI);
+
+        opMode.telemetry.addData("velocity", turretMotor.getVelocity());
+
+        turretServo.setPosition(servoAngle);*/
 
         if(opMode.gamepad1.y) helpMe += 0.01f;
         if(opMode.gamepad1.x) helpMe -= 0.01f;
 
-        if(opMode.gamepad1.left_bumper)turretServo.setPosition(0.5 + helpMe);
-        else turretServo.setPosition(servoAngle);
 
-        opMode.telemetry.addData("buttoned angle", 0.5 + helpMe);
-        opMode.telemetry.addData("servoAngle", servoAngle);
+
+        opMode.telemetry.addData("servoPos", turretServo.getPosition());
     }
 }

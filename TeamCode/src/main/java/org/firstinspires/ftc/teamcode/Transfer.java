@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 public class Transfer extends ComponentControllerBase {
     public static Transfer singleton;
     DcMotor transfer;
-    private Transfer(String motorName)
+    public Transfer(String motorName)
     {
         this.transfer = opMode.hardwareMap.dcMotor.get(motorName);
     }
