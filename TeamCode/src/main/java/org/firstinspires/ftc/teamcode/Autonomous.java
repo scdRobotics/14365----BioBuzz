@@ -36,6 +36,7 @@ public class Autonomous extends LinearOpMode
                 transfer.setPower(-1);
             }
         }
-        drivetrain.move(0,1,0, 500);
+        drivetrain.move(0.3,0,0, 500);
+        Storage.position = Odometry.getPosition();
     }
 }
