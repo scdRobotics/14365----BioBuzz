@@ -111,7 +111,8 @@ public class TurretController extends ComponentControllerBase
         boolean aPressed = opMode.gamepad2.a;
         boolean bPressed = opMode.gamepad2.b;
 
-        turnToGoal();
+        if(opMode.gamepad1.right_bumper) turretServo.setPosition(0.5);
+        else turnToGoal();
 
         /*final float turretXOffset = -6;
         final float turretYOffset = 2;
@@ -137,28 +138,27 @@ public class TurretController extends ComponentControllerBase
 
         turretServo.setPosition(servoAngle);*/
 
-        if(opMode.gamepad1.y) helpMe += 0.01f;
-        if(opMode.gamepad1.x) helpMe -= 0.01f;
-
-        Pose2D distance = new Pose2D(DistanceUnit.INCH, Odometry.getPosition().getX(DistanceUnit.INCH)-TurretController.goalPos.getX(DistanceUnit.INCH), Odometry.getPosition().getY(DistanceUnit.INCH)-TurretController.goalPos.getY(DistanceUnit.INCH), AngleUnit.RADIANS,0);
+        Pose2D distance = new Pose2D(DistanceUnit.INCH, Odometry.getPosition().getX(DistanceUnit.INCH)-goalPos.getX(DistanceUnit.INCH), Odometry.getPosition().getY(DistanceUnit.INCH)-goalPos.getY(DistanceUnit.INCH), AngleUnit.RADIANS,0);
         double distX = distance.getX(DistanceUnit.INCH);
         double distY = distance.getY(DistanceUnit.INCH);
-        distX += TurretController.turretXOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS))+TurretController.turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
-        distY += TurretController.turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS)) +TurretController.turretYOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
+        distX += turretXOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS))+turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
+        distY += turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS)) +turretYOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
 
         double distMagnitude = Math.sqrt(distX*distX + distY*distY);
 
-        if( opMode.gamepad2.right_bumper ) TurretController.singleton.setVelocity(calculatePower(distMagnitude)+20);
-        else TurretController.singleton.setVelocity(0);
+        if( opMode.gamepad2.right_bumper ) setVelocity(calculatePower(distMagnitude)+20);
+        else setVelocity(0);
         double target = calculatePower(distMagnitude);
+
+        if(aPressed) setVelocity(-900);
 
         opMode.telemetry.addLine("----------------------------");
         opMode.telemetry.addData("target Velocity", target);
-        opMode.telemetry.addData("velocity", TurretController.singleton.getVelocity());
+        opMode.telemetry.addData("velocity", getVelocity());
         opMode.telemetry.addLine("----------------------------");
 
 
-        if( Math.abs(target-TurretController.singleton.getVelocity()) <= 20)
+        if( Math.abs(target-getVelocity()) <= 20)
         {
             Transfer.singleton.setPower(-1);
         }
