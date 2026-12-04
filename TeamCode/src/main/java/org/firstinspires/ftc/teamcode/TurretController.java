@@ -98,6 +98,11 @@ public class TurretController extends ComponentControllerBase
     public static final float turretXOffset = -6;
     public static final float turretYOffset = 2;
 
+    public double calculatePower(double dist)
+    {
+        return -(-0.0367288*(dist*dist) + 6.1112*dist + 727.12492) +10;
+    }
+
     float helpMe = 0;
     @Override
     public void tick()
@@ -135,7 +140,29 @@ public class TurretController extends ComponentControllerBase
         if(opMode.gamepad1.y) helpMe += 0.01f;
         if(opMode.gamepad1.x) helpMe -= 0.01f;
 
+        Pose2D distance = new Pose2D(DistanceUnit.INCH, Odometry.getPosition().getX(DistanceUnit.INCH)-TurretController.goalPos.getX(DistanceUnit.INCH), Odometry.getPosition().getY(DistanceUnit.INCH)-TurretController.goalPos.getY(DistanceUnit.INCH), AngleUnit.RADIANS,0);
+        double distX = distance.getX(DistanceUnit.INCH);
+        double distY = distance.getY(DistanceUnit.INCH);
+        distX += TurretController.turretXOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS))+TurretController.turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
+        distY += TurretController.turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS)) +TurretController.turretYOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
 
+        double distMagnitude = Math.sqrt(distX*distX + distY*distY);
+
+        if( opMode.gamepad2.right_bumper ) TurretController.singleton.setVelocity(calculatePower(distMagnitude)+20);
+        else TurretController.singleton.setVelocity(0);
+        double target = calculatePower(distMagnitude);
+
+        opMode.telemetry.addLine("----------------------------");
+        opMode.telemetry.addData("target Velocity", target);
+        opMode.telemetry.addData("velocity", TurretController.singleton.getVelocity());
+        opMode.telemetry.addLine("----------------------------");
+
+
+        if( Math.abs(target-TurretController.singleton.getVelocity()) <= 20)
+        {
+            Transfer.singleton.setPower(-1);
+        }
+        else Transfer.singleton.setPower(0);
 
         opMode.telemetry.addData("servoPos", turretServo.getPosition());
     }
