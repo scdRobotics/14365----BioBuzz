@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode;
 
 import static com.sun.tools.doclint.Entity.pi;
 
+import android.sax.StartElementListener;
+
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
@@ -31,7 +33,7 @@ public class TurretController extends ComponentControllerBase
 
     private final double rangeOfMotion = 130.90909090909;
 
-    final double f = 18, p = 45;
+    final double f = 20, p = 25;
     final PIDFCoefficients pidfCoefficients = new PIDFCoefficients(p,0,0,f);
 
     public TurretController(String motorName, String servoName)
@@ -65,6 +67,31 @@ public class TurretController extends ComponentControllerBase
     {
         turretMotor.setPower(0);
     }
+
+    public static Pose2D getGoalPos()
+    {
+        if(Odometry.getPosition().getY(DistanceUnit.INCH) < 0)
+        {
+            return new Pose2D(DistanceUnit.INCH, goalPos.getX(DistanceUnit.INCH), -goalPos.getY(DistanceUnit.INCH), AngleUnit.RADIANS, 0);
+        }
+        else {
+            return goalPos;
+        }
+    }
+
+    public static double getDistance()
+    {
+        Pose2D distance = new Pose2D(DistanceUnit.INCH, Odometry.getPosition().getX(DistanceUnit.INCH)-getGoalPos().getX(DistanceUnit.INCH), Odometry.getPosition().getY(DistanceUnit.INCH)-getGoalPos().getY(DistanceUnit.INCH), AngleUnit.RADIANS,0);
+        double distX = distance.getX(DistanceUnit.INCH);
+        double distY = distance.getY(DistanceUnit.INCH);
+        distX += turretXOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS))+turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
+        distY += turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS)) +turretYOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
+
+        double distMagnitude = Math.sqrt(distX*distX + distY*distY);
+
+        return distMagnitude;
+    }
+
     public void turnToGoal()
     {
         final float turretXOffset = -6;
@@ -79,7 +106,7 @@ public class TurretController extends ComponentControllerBase
         double xPos = pos.getX(inch) + turretXOffset*Math.cos(pos.getHeading(AngleUnit.RADIANS)+turretYOffset*Math.sin(pos.getHeading(AngleUnit.RADIANS)));
         double yPos = pos.getY(inch) + turretXOffset*Math.sin(pos.getHeading(AngleUnit.RADIANS)+turretYOffset*Math.cos(pos.getHeading(AngleUnit.RADIANS)));
 
-        double turretAngle = Math.atan2(goalPos.getY(inch)-yPos, goalPos.getX(inch)-xPos);
+        double turretAngle = Math.atan2(getGoalPos().getY(inch)-yPos, getGoalPos().getX(inch)-xPos);
         double angle = pos.getHeading(AngleUnit.RADIANS)+ (Math.PI/2);
 
         double servoAngle = turretAngle-angle;
@@ -100,10 +127,12 @@ public class TurretController extends ComponentControllerBase
 
     public double calculatePower(double dist)
     {
-        return -(-0.0367288*(dist*dist) + 6.1112*dist + 727.12492) +10;
+        return -(0.000942685*(Math.pow(dist,4)) - 0.131205*(Math.pow(dist,3)) + 6.08477*(Math.pow(dist,2))-94.21001*(dist) + 1206.07628);
     }
 
     float helpMe = 0;
+
+    double manualOffset = 0;
     @Override
     public void tick()
     {
@@ -138,31 +167,34 @@ public class TurretController extends ComponentControllerBase
 
         turretServo.setPosition(servoAngle);*/
 
-        Pose2D distance = new Pose2D(DistanceUnit.INCH, Odometry.getPosition().getX(DistanceUnit.INCH)-goalPos.getX(DistanceUnit.INCH), Odometry.getPosition().getY(DistanceUnit.INCH)-goalPos.getY(DistanceUnit.INCH), AngleUnit.RADIANS,0);
-        double distX = distance.getX(DistanceUnit.INCH);
-        double distY = distance.getY(DistanceUnit.INCH);
-        distX += turretXOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS))+turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
-        distY += turretYOffset*Math.sin(Odometry.getPosition().getHeading(AngleUnit.RADIANS)) +turretYOffset*Math.cos(Odometry.getPosition().getHeading(AngleUnit.RADIANS));
+        double distMagnitude = getDistance();
+        double targetV = calculatePower(distMagnitude);
 
-        double distMagnitude = Math.sqrt(distX*distX + distY*distY);
-
-        if( opMode.gamepad2.right_bumper ) setVelocity(calculatePower(distMagnitude)+20);
+        if( opMode.gamepad2.right_bumper ) setVelocity(targetV+manualOffset);
         else setVelocity(0);
-        double target = calculatePower(distMagnitude);
-
-        if(aPressed) setVelocity(-900);
 
         opMode.telemetry.addLine("----------------------------");
-        opMode.telemetry.addData("target Velocity", target);
+        opMode.telemetry.addData("target Velocity", targetV);
         opMode.telemetry.addData("velocity", getVelocity());
+        opMode.telemetry.addData("distance", distMagnitude);
+        opMode.telemetry.addData("manualOffset", manualOffset);
         opMode.telemetry.addLine("----------------------------");
 
 
-        if( Math.abs(target-getVelocity()) <= 20)
+        if(opMode.gamepad2.left_trigger > 0.1)
         {
             Transfer.singleton.setPower(-1);
         }
         else Transfer.singleton.setPower(0);
+
+        if(opMode.gamepad2.dpadDownWasPressed())
+        {
+            manualOffset+=20;
+        }
+        if(opMode.gamepad2.dpadUpWasPressed())
+        {
+            manualOffset-=20;
+        }
 
         opMode.telemetry.addData("servoPos", turretServo.getPosition());
     }

@@ -29,7 +29,7 @@ public class Odometry extends ComponentControllerBase
 
     public static Pose2D getPosition()
     {
-        return pos;
+        return new Pose2D(DistanceUnit.INCH, pos.getX(DistanceUnit.INCH), pos.getY(DistanceUnit.INCH), AngleUnit.RADIANS, pos.getHeading(AngleUnit.RADIANS));
     }
 
     @Override

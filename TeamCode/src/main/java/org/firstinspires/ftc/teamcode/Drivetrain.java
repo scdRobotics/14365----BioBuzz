@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
+import static android.icu.util.MeasureUnit.RADIAN;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+import static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.INCH;
 
 import com.qualcomm.hardware.bosch.BNO055IMU;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -54,10 +57,17 @@ public class Drivetrain extends ComponentControllerBase{
         long startTime = System.currentTimeMillis();
         while(System.currentTimeMillis()-startTime <= ms)
         {
+            Odometry.singleton.tick();
+
             frontLeft.setPower(y + x + rx);
             backLeft.setPower(y - x + rx);
             frontRight.setPower(y - x - rx);
             backRight.setPower(y + x - rx);
+
+            opMode.telemetry.addData("x position", Odometry.getPosition().getX(INCH));
+            opMode.telemetry.addData("y position", Odometry.getPosition().getY(INCH));
+            opMode.telemetry.addData("heading", Odometry.getPosition().getHeading(AngleUnit.RADIANS));
+            opMode.telemetry.update();
         }
     }
 }

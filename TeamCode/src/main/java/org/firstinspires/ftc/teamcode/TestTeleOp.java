@@ -24,9 +24,9 @@ public class TestTeleOp extends LinearOpMode {
         ComponentControllerBase.Controllers.add(Odometry.singleton);
         ComponentControllerBase.initControllers();
 
-        Odometry.singleton.setPosition(Storage.position);
-
         waitForStart();
+
+        Odometry.singleton.setPosition(Storage.position);
 
         while(opModeIsActive())
         {

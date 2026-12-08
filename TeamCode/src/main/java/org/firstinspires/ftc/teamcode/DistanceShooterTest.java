@@ -13,7 +13,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 @TeleOp
 public class DistanceShooterTest extends LinearOpMode
 {
-    final double f = 18, p = 45;
+    final double f = 50, p = 65;
     final PIDFCoefficients pidfCoefficients = new PIDFCoefficients(p,0,0,f);
 
     @Override
@@ -42,6 +42,8 @@ public class DistanceShooterTest extends LinearOpMode
         {
             if(gamepad2.dpadDownWasPressed()) velocity+=20;
             if(gamepad2.dpadUpWasPressed()) velocity-=20;
+            if(gamepad2.a) velocity = -1000;
+            if(gamepad2.b) velocity = 0;
 
 
             telemetry.addData("velocity", velocity);
@@ -55,20 +57,16 @@ public class DistanceShooterTest extends LinearOpMode
             telemetry.addData("distance", distMagnitude);
 
             if( gamepad2.right_bumper) TurretController.singleton.setVelocity(calculatePower(distMagnitude)+20);
-            else TurretController.singleton.setVelocity(0);
+            else TurretController.singleton.setVelocity(velocity);
             double target = calculatePower(distMagnitude);
 
-            telemetry.addLine("----------------------------");
-            telemetry.addData("target Velocity", target);
-            telemetry.addData("velocity", TurretController.singleton.getVelocity());
-            telemetry.addLine("----------------------------");
-
-
-            if( Math.abs(target-TurretController.singleton.getVelocity()) <= 20)
-            {
-                Transfer.singleton.setPower(-1);
+            if(velocity > 800) {
+                if (Math.abs(velocity - TurretController.singleton.getVelocity()) <= 20) {
+                    Transfer.singleton.setPower(-1);
+                } else Transfer.singleton.setPower(0);
             }
-            else Transfer.singleton.setPower(0);
+
+            Transfer.singleton.setPower(-gamepad2.left_trigger);
 
 
             ComponentControllerBase.tickControllers();

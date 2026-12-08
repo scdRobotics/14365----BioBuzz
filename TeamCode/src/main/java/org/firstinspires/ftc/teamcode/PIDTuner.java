@@ -11,12 +11,13 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 @TeleOp
 public class PIDTuner extends OpMode {
     public DcMotorEx flywheelMotor;
-    public double highVelocity = 850;
+    //DcMotor transfer = hardwareMap.dcMotor.get("transfer");
+    public double highVelocity = 1100;
     public double lowVelocity = 300;
 
     double curTargetVelocity = highVelocity;
 
-    double f = 18, p = 45;
+    double f = 20, p = 25;
 
     double[] stepSizes = {10.0,1.0,0.1,0.001,0.0001};
 
@@ -62,6 +63,9 @@ public class PIDTuner extends OpMode {
         {
             p-=stepSizes[stepIndex];
         }
+
+        /*if(gamepad1.left_trigger > 0.1) transfer.setPower(gamepad1.left_trigger);
+        else transfer.setPower(0);*/
 
 
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(p,0,0,f);
